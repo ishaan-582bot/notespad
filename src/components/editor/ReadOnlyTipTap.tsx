@@ -6,6 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
+import Image from "@tiptap/extension-image";
 import { useEffect } from "react";
 
 type ReadOnlyTipTapProps = {
@@ -16,10 +17,15 @@ export default function ReadOnlyTipTap({ docJson }: ReadOnlyTipTapProps) {
   const editor = useEditor({
     editable: false,
     extensions: [
-      StarterKit.configure({ history: false }),
+      StarterKit.configure({}),
       Heading.configure({ levels: [1, 2, 3] }),
       TaskList,
       TaskItem,
+      Image.configure({
+        HTMLAttributes: {
+          class: "rounded-xl border border-foreground/10 my-4 max-w-full h-auto",
+        },
+      }),
     ],
     editorProps: {
       attributes: {

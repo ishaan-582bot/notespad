@@ -11,7 +11,7 @@ function getRoomIdFromRequest(req: Request) {
 }
 
 async function requireNestMember() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error: userError,

@@ -8,7 +8,7 @@ import {
 const DEFAULT_ROOM_ID = "nestpad:notebook:main";
 
 export async function GET(req: Request) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error: userError,

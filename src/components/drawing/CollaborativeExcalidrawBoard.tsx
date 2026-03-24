@@ -158,7 +158,7 @@ function DrawingInner({ roomId }: { roomId: string }) {
       yElements,
       yAssets,
       excalidrawApi,
-      yjsProvider.awareness,
+      yjsProvider.awareness as any,
       {
         excalidrawDom: excalidrawRootRef.current,
         undoManager,
@@ -266,6 +266,7 @@ function DrawingInner({ roomId }: { roomId: string }) {
   const onExportPdf = useCallback(async () => {
     if (!excalidrawApi) return;
     // Import the browser bundle explicitly so SSR doesn't pull the node build.
+    // @ts-ignore
     const jsPdfMod = await import("jspdf/dist/jspdf.es.min.js");
     const JsPDF = jsPdfMod.default;
     const container = excalidrawRootRef.current;
@@ -309,6 +310,57 @@ function DrawingInner({ roomId }: { roomId: string }) {
     pdf.save("nestpad-drawing.pdf");
   }, [excalidrawApi]);
 
+  const onSaveSnapshot = useCallback(async () => {
+    if (!excalidrawApi) return;
+    setSaveStatus("saving");
+    try {
+      const container = excalidrawRootRef.current;
+      const width = container?.clientWidth ?? 1100;
+      const height = container?.clientHeight ?? 650;
+
+      const elements = excalidrawApi.getSceneElements();
+      const appState = excalidrawApi.getAppState();
+      const files = excalidrawApi.getFiles();
+
+      const blob = await exportToBlob({
+        elements,
+        appState,
+        files,
+        getDimensions: () => ({ width, height, scale: 2 }),
+        mimeType: "image/png",
+        exportPadding: 10,
+      });
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) throw new Error("Not logged in");
+
+      const storagePath = `drawing_assets/${roomId}/${user.id}/${Date.now()}_snapshot.png`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("drawing_assets")
+        .upload(storagePath, blob, { contentType: "image/png", upsert: false });
+
+      if (uploadError) throw uploadError;
+
+      const res = await fetch("/api/drawing/assets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ boardId: roomId, storagePath, assetType: "png" }),
+      });
+
+      if (!res.ok) throw new Error("API error");
+
+      setSaveStatus("saved");
+      setTimeout(() => setSaveStatus("idle"), 2000);
+    } catch {
+      setSaveStatus("idle");
+      alert("Failed to save snapshot to assets.");
+    }
+  }, [excalidrawApi, roomId]);
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-foreground/10 bg-background/70 px-4 py-3">
@@ -328,9 +380,17 @@ function DrawingInner({ roomId }: { roomId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => void onSaveSnapshot()}
+            disabled={!excalidrawApi || saveStatus === "saving"}
+            className="h-[44px] rounded-xl bg-accent text-background px-4 font-medium transition-colors hover:opacity-95 disabled:opacity-60 flex items-center gap-2"
+          >
+            📸 Save to Assets
+          </button>
+          <button
+            type="button"
             onClick={() => void onExportPng()}
             disabled={!excalidrawApi}
-            className="h-[44px] rounded-xl bg-accent text-background px-4 font-medium transition-colors hover:opacity-95 disabled:opacity-60"
+            className="h-[44px] rounded-xl border border-foreground/10 bg-background/70 px-4 font-medium transition-colors hover:bg-foreground/5 disabled:opacity-60"
           >
             Export PNG
           </button>

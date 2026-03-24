@@ -163,7 +163,7 @@ export default function SideNav() {
       </nav>
 
       <div className="mt-auto text-xs text-foreground/50">
-        TipTap + Live collaboration, Whisper transcription, and more.
+        TipTap + Live collaboration, voice notes, and more.
       </div>
     </aside>
   );

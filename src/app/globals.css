@@ -1,27 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf9f6;
-  --foreground: #143018;
-  --accent: #2d5a27;
-  --muted: rgba(20, 48, 24, 0.64);
+  /* Light Mode - Warm & Organic */
+  --background: #fafaf7;
+  --foreground: #1a2e1c;
+  --accent: #3a6b35;
+  --accent-foreground: #ffffff;
+  
+  --muted: #6b7a6c;
+  --muted-foreground: rgba(26, 46, 28, 0.6);
+  
+  --border: rgba(26, 46, 28, 0.08);
+  --card: rgba(255, 255, 255, 0.6);
+  --card-foreground: #1a2e1c;
+  
+  --ring: rgba(58, 107, 53, 0.4);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
-  --font-sans: var(--font-dm-sans);
-  --font-serif: var(--font-dm-serif);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  
+  --font-sans: var(--font-dm-sans), "Inter", ui-sans-serif, system-ui;
+  --font-serif: var(--font-dm-serif), "Georgia", serif;
+  
+  --radius-3xl: 2rem;
+  --radius-4xl: 2.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c150f;
-    --foreground: #e6f0e1;
-    --accent: #5aa15b;
-    --muted: rgba(230, 240, 225, 0.68);
+    /* Dark Mode - Deep & Sophisticated */
+    --background: #0a0f0b;
+    --foreground: #eef5ec;
+    --accent: #6eb06a;
+    --accent-foreground: #0a0f0b;
+    
+    --muted: #8ba18d;
+    --muted-foreground: rgba(238, 245, 236, 0.6);
+    
+    --border: rgba(238, 245, 236, 0.1);
+    --card: rgba(20, 28, 22, 0.6);
+    --card-foreground: #eef5ec;
+    
+    --ring: rgba(110, 176, 106, 0.4);
   }
 }
 
@@ -29,4 +57,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-dm-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-attachment: fixed;
 }
+
+/* Global Smooth Transitions */
+* {
+  border-color: var(--border);
+}
+

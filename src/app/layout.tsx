@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import SideNav from "@/components/navigation/SideNav";
 import BottomNav from "@/components/navigation/BottomNav";
+import PageTransition from "@/components/animations/PageTransition";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -30,13 +31,15 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${dmSerif.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-background text-foreground transition-colors duration-500">
         <div className="min-h-[100dvh] flex lg:flex-row">
           {/* Desktop navigation */}
           <SideNav />
           {/* Main column */}
-          <div className="flex-1 flex flex-col">
-            <main className="flex-1 pb-[84px] lg:pb-0">{children}</main>
+          <div className="flex-1 flex flex-col min-w-0">
+            <main className="flex-1 pb-[84px] lg:pb-0 overflow-x-hidden">
+              <PageTransition>{children}</PageTransition>
+            </main>
           </div>
           {/* Mobile navigation */}
           <BottomNav />
@@ -45,3 +48,4 @@ export default function RootLayout({
     </html>
   );
 }
+

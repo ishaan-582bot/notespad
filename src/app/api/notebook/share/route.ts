@@ -12,7 +12,7 @@ function normalizeRoomId(roomId: unknown) {
 }
 
 export async function POST(req: Request) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error: userError,

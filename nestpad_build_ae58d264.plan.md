@@ -1,6 +1,6 @@
 ---
 name: NestPad Build
-overview: Create a warm, two-person NestPad app with Supabase Auth + RLS, Liveblocks realtime collaboration for the notebook and multiplayer drawing, Supabase Storage/Cloudinary media, OpenAI Whisper transcription for voice notes, time capsules with scheduled unsealing, and a shared activity feed. Provide the full project structure, Supabase schema, env var setup, and a step-by-step README.
+overview: Create a warm, two-person NestPad app with Supabase Auth + RLS, Liveblocks realtime collaboration for the notebook and multiplayer drawing, Supabase Storage/Cloudinary media, browser-recorded voice notes, time capsules with scheduled unsealing, and a shared activity feed. Provide the full project structure, Supabase schema, env var setup, and a step-by-step README.
 todos:
   - id: project-scaffold
     content: Create Next.js (App Router) + Tailwind + DM Sans/DM Serif Display theme + responsive layout/nav components.
@@ -18,20 +18,20 @@ todos:
     content: Add version snapshots (last 10) and external read-only share links with token-based RLS and a read-only route.
     status: completed
   - id: media-albums
-    content: Implement albums + storage uploads + Cloudinary optimization pipeline; render grid/timeline views with caption/emoji tags.
-    status: in_progress
+    content: Implement albums + storage uploads + Cloudinary optimization pipeline; render grid/timeline views with lightbox, edit captions, and delete.
+    status: completed
   - id: excalidraw-liveblocks
     content: Embed Excalidraw with Liveblocks multiplayer; implement export to PNG/PDF and persist latest scene.
     status: completed
   - id: drawing-embed
     content: Add ability to embed saved drawings inside notebook pages (TipTap embed node + asset reference storage).
-    status: pending
-  - id: voice-notes-whisper
-    content: Add in-app audio recorder, upload audio, trigger Whisper transcription with word timestamps, and render interactive transcript seeking.
-    status: pending
+    status: completed
+  - id: voice-notes
+    content: Add in-app audio recorder with waveform visualizer, upload audio to Supabase Storage, playback with duration display, and attach voice notes to notebook pages.
+    status: completed
   - id: time-capsule-cron
     content: Implement capsule creation/sealed UI + Vercel Cron unsealing job + realtime activity events and countdown display.
-    status: pending
+    status: completed
   - id: activity-feed
     content: Build realtime activity feed UI and event writers from notebook/media/drawing/voice/capsules mutations.
     status: pending
@@ -65,8 +65,6 @@ flowchart LR
   Liveblocks --> Notebook[TipTap Collaboration Cursor + Text sync]
   Liveblocks --> Drawing[Excalidraw Collaboration Sync]
 
-  Storage --> EdgeTranscribe[Edge Function: Whisper transcription]
-  EdgeTranscribe --> SupabaseDB
 
   Cron[Scheduled job (Vercel Cron)] --> EdgeUnseal[Edge Function/API: unseal capsules]
   EdgeUnseal --> SupabaseDB
@@ -103,8 +101,8 @@ flowchart LR
   - `editor/ReadOnlyTipTap.tsx`
   - `drawing/ExcalidrawBoard.tsx`
   - `drawing/ExportButtons.tsx`
-  - `voice/Recorder.tsx`
-  - `voice/TranscriptView.tsx`
+  - `voice/VoiceRecorder.tsx`
+  - `voice/VoicePlayer.tsx`
   - `media/UploadAlbumModal.tsx`
   - `media/MediaUploadZone.tsx`
   - `media/MediaTimeline.tsx`
@@ -120,7 +118,7 @@ flowchart LR
   - `excalidraw/liveblocks.ts`
   - `media/cloudinary.ts`
   - `media/storagePaths.ts`
-  - `voice/whisper.ts`
+  - `voice/storagePaths.ts`
   - `capsules/scheduling.ts`
   - `activity/activityTypes.ts`
 - `hooks/`
@@ -277,20 +275,18 @@ Also include triggers/constraints to cap versions to the last 10.
   - Create TipTap embed node that references `drawing_assets`.
   - Add UI “Insert latest drawing” from drawing board.
 
-### 5) Voice Notes + Transcription
+### 5) Voice Notes (No Transcription)
 
 - Recording:
-  - Request mic permission.
+  - Request mic permission via browser MediaRecorder API.
+  - Show live waveform visualizer (AnalyserNode + canvas) while recording.
+  - Display recording duration timer.
   - Record audio in-browser and upload to Supabase Storage.
-- Transcription:
-  - Trigger Edge Function after upload:
-    - Call OpenAI Whisper with word timestamps enabled.
-    - Store transcript JSON with word-level timings.
-- Transcript interaction:
-  - Render transcript as tappable words.
-  - On tap, seek audio to `start` time and optionally highlight current word.
-- Attach to notebook page or album:
-  - Allow selecting target entity.
+- Playback:
+  - Simple audio player with play/pause, seek bar, and duration display.
+  - Both users can play back each other's shared voice notes.
+- Attach to notebook page:
+  - Allow selecting target notebook page.
   - Store attachments in `voice_note_attachments`.
 
 ### 6) Time Capsule
@@ -335,7 +331,7 @@ Also include triggers/constraints to cap versions to the last 10.
 4. Notebook versioning + share links (read-only page)
 5. Media albums (upload, optimize, grid/timeline)
 6. Excalidraw multiplayer + exports + notebook embeds
-7. Voice recording + Whisper transcription + interactive transcript
+7. Voice recording + playback + notebook attachment
 8. Time capsule (seal UI + cron unseal + realtime feed)
 9. Activity feed polish + Daily check-in
 10. Accessibility + mobile touch target pass + dark mode pass

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NESTPAD_SINGLETON_NEST_ID } from "@/lib/supabase/env";
+import { logActivity } from "@/lib/activity/logger";
 
 const DEFAULT_ROOM_ID = "nestpad:notebook:main";
 
@@ -11,7 +12,7 @@ function normalizeRoomId(roomId: unknown) {
 }
 
 export async function GET(req: Request) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error: userError,
@@ -79,7 +80,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error: userError,
@@ -147,6 +148,16 @@ export async function POST(req: Request) {
       { status: 500 },
     );
   }
+
+  // Log Activity Event
+  await logActivity({
+    actorId: user.id,
+    eventType: "note_edited",
+    noteId: note.id,
+    metadata: { 
+      room_id: roomId 
+    }
+  });
 
   // Also persist latest doc snapshot on the main note record.
   await supabaseAdmin

@@ -7,6 +7,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
+import Image from "@tiptap/extension-image";
 import { LiveblocksProvider, RoomProvider } from "@liveblocks/react";
 import { useIsEditorReady, useLiveblocksExtension } from "@liveblocks/react-tiptap";
 import type { Editor } from "@tiptap/react";
@@ -18,7 +19,13 @@ type TipTapEditorProps = {
   roomId: string;
 };
 
-function Toolbar({ editor }: { editor: Editor | null }) {
+function Toolbar({
+  editor,
+  onInsertDrawingClick,
+}: {
+  editor: Editor | null;
+  onInsertDrawingClick: () => void;
+}) {
   if (!editor) {
     return null;
   }
@@ -105,6 +112,15 @@ function Toolbar({ editor }: { editor: Editor | null }) {
       >
         Checklist
       </button>
+
+      <div className="h-8 w-px bg-foreground/10" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={onInsertDrawingClick}
+        className="h-[44px] rounded-xl border border-foreground/10 bg-background/70 px-3 text-sm font-medium transition-colors hover:bg-foreground/5 text-accent"
+      >
+        🖼️ Insert Drawing
+      </button>
     </div>
   );
 }
@@ -120,10 +136,15 @@ function TipTapInner({ roomId }: { roomId: string }) {
     {
       editable: true,
       extensions: [
-        StarterKit.configure({ history: false }),
+        StarterKit.configure({}),
         Heading.configure({ levels: [1, 2, 3] }),
         TaskList,
         TaskItem,
+        Image.configure({
+          HTMLAttributes: {
+            class: "rounded-xl border border-foreground/10 my-4 max-w-full h-auto",
+          },
+        }),
         liveblocksExtension,
       ],
       editorProps: {
@@ -144,6 +165,31 @@ function TipTapInner({ roomId }: { roomId: string }) {
   const [versions, setVersions] = useState<
     Array<{ id: string; created_at: string; doc_json: unknown }>
   >([]);
+
+  const [drawingModalOpen, setDrawingModalOpen] = useState(false);
+  const [drawingsLoading, setDrawingsLoading] = useState(false);
+  const [drawings, setDrawings] = useState<
+    Array<{ id: string; publicUrl: string; createdAt: string }>
+  >([]);
+
+  async function loadDrawings() {
+    setDrawingsLoading(true);
+    try {
+      const res = await fetch("/api/drawing/assets");
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setDrawings(json.assets || []);
+      }
+    } finally {
+      setDrawingsLoading(false);
+    }
+  }
+
+  function handleInsertDrawing(url: string) {
+    if (!editor) return;
+    editor.chain().focus().setImage({ src: url }).run();
+    setDrawingModalOpen(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -238,7 +284,13 @@ function TipTapInner({ roomId }: { roomId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Toolbar editor={isReady ? editor : null} />
+      <Toolbar
+        editor={isReady ? editor : null}
+        onInsertDrawingClick={async () => {
+          setDrawingModalOpen(true);
+          await loadDrawings();
+        }}
+      />
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -320,6 +372,51 @@ function TipTapInner({ roomId }: { roomId: string }) {
                     </div>
                   ))
                 )}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {drawingModalOpen ? (
+        <div className="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm p-3 flex items-end sm:items-center justify-center">
+          <div className="w-full max-w-2xl rounded-3xl border border-foreground/10 bg-background/90 p-4">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h3 className="font-serif text-xl">Insert Drawing</h3>
+              <button
+                type="button"
+                className="h-[44px] rounded-xl border border-foreground/10 bg-background/70 px-4 font-medium transition-colors hover:bg-foreground/5"
+                onClick={() => setDrawingModalOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+
+            {drawingsLoading ? (
+              <div className="text-sm text-muted">Loading drawings…</div>
+            ) : drawings.length === 0 ? (
+              <div className="text-sm text-muted">
+                No drawings saved to assets yet. Go to the drawing board and save a snapshot first!
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[60vh] pr-2">
+                {drawings.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => handleInsertDrawing(d.publicUrl)}
+                    className="group relative aspect-video overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/5 transition-all hover:ring-2 hover:ring-accent"
+                  >
+                    <img
+                      src={d.publicUrl}
+                      alt="Drawing snapshot"
+                      className="absolute inset-0 h-full w-full object-contain p-1"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 text-left text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+                      {new Date(d.createdAt).toLocaleDateString()}
+                    </div>
+                  </button>
+                ))}
               </div>
             )}
           </div>

@@ -1,46 +1,41 @@
+"use client";
+
+import ActivityFeed from "@/components/feed/ActivityFeed";
+import DailyCheckin from "@/components/checkin/DailyCheckin";
+
 export default function Home() {
   return (
-    <div className="px-5 pt-7 pb-6 lg:px-10 lg:pt-10">
-      <div className="flex items-start justify-between gap-6">
+    <div className="px-5 pt-7 pb-20 lg:px-10 lg:pt-10 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
-          <h1 className="font-serif text-3xl tracking-tight">Nest Feed</h1>
-          <p className="mt-1 text-sm text-muted">
-            A warm, real-time snapshot of your shared space.
+          <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-foreground/90 leading-tight">Nest Feed</h1>
+          <p className="mt-2 text-sm text-muted max-w-sm">
+            A warm, real-time snapshot of your shared space. Highlights from your journey together.
           </p>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <section className="rounded-3xl border border-foreground/10 bg-background/70 p-5 lg:col-span-1">
-          <h2 className="font-serif text-xl">Daily check-in</h2>
-          <p className="mt-1 text-sm text-muted">
-            What&apos;s on your mind today?
-          </p>
-          <div className="mt-4">
-            <div className="h-[112px] rounded-2xl border border-foreground/10 bg-background/60 p-3 text-sm text-foreground/50 flex items-start">
-              Answer UI comes next.
-            </div>
-          </div>
-          <div className="mt-4 flex items-center gap-2 text-xs text-muted">
-            <div className="h-2 w-2 rounded-full bg-accent" />
-            Both answers are revealed at midnight.
-          </div>
+      <div className="mt-10 grid gap-8 lg:grid-cols-3">
+        {/* Main Check-in Area */}
+        <section className="lg:col-span-2 space-y-8">
+          <DailyCheckin />
+          
+          <div className="hidden lg:block h-[1px] w-full bg-gradient-to-r from-foreground/5 via-foreground/10 to-transparent" />
+          
+          {/* Featured Memories/Snapshots could go here eventually */}
         </section>
 
-        <section className="rounded-3xl border border-foreground/10 bg-background/70 p-5 lg:col-span-2">
-          <h2 className="font-serif text-xl">Activity</h2>
-          <p className="mt-1 text-sm text-muted">
-            Notes, photos, drawings, and capsules appear here.
-          </p>
-          <div className="mt-4 space-y-3">
-            <div className="rounded-2xl border border-foreground/10 bg-background/60 p-3 text-sm text-foreground/60">
-              Waiting for your first event.
-            </div>
-            <div className="rounded-2xl border border-foreground/10 bg-background/60 p-3 text-sm text-foreground/60">
-              Activity feed will subscribe once auth is wired.
-            </div>
+        {/* Sidebar Activity Feed */}
+        <aside className="space-y-6">
+          <div className="flex items-center justify-between px-2">
+            <h2 className="font-serif text-2xl tracking-tight text-foreground/80">Activity</h2>
+            <div className="flex h-2 w-2 rounded-full bg-accent animate-pulse" />
           </div>
-        </section>
+          
+          <div className="rounded-[2.5rem] border border-foreground/10 bg-background/40 p-2 sm:p-4 min-h-[500px]">
+            <ActivityFeed />
+          </div>
+        </aside>
       </div>
     </div>
   );

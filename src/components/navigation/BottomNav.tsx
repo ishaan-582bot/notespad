@@ -1,4 +1,8 @@
+"use client";
+
 import NavItem from "@/components/navigation/NavItem";
+import { motion } from "framer-motion";
+import { usePathname } from "next/navigation";
 
 function IconFeed() {
   return (
@@ -127,28 +131,50 @@ function IconProfile() {
 }
 
 export default function BottomNav() {
+  const pathname = usePathname();
+
+  const navItems = [
+    { href: "/", label: "Feed", icon: <IconFeed /> },
+    { href: "/notebook", label: "Notebook", icon: <IconNotebook /> },
+    { href: "/album", label: "Album", icon: <IconAlbum /> },
+    { href: "/drawing", label: "Drawing", icon: <IconDrawing /> },
+    { href: "/voice", label: "Voice", icon: <IconVoice /> },
+    { href: "/capsule", label: "Capsule", icon: <IconCapsule /> },
+    { href: "/profile", label: "Profile", icon: <IconProfile /> },
+  ];
+
+  const activeIndex = navItems.findIndex(item => 
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+  );
+
   return (
-    <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-background/90 backdrop-blur border-t border-foreground/10">
-      <nav className="h-[84px] px-2">
-        <div className="grid h-full grid-cols-7">
-          <NavItem href="/" label="Feed" icon={<IconFeed />} />
-          <NavItem href="/notebook" label="Notebook" icon={<IconNotebook />} />
-          <NavItem href="/album" label="Album" icon={<IconAlbum />} />
-          <NavItem
-            href="/drawing"
-            label="Drawing Board"
-            icon={<IconDrawing />}
-          />
-          <NavItem href="/voice" label="Voice Notes" icon={<IconVoice />} />
-          <NavItem
-            href="/capsule"
-            label="Time Capsule"
-            icon={<IconCapsule />}
-          />
-          <NavItem href="/profile" label="Profile" icon={<IconProfile />} />
-        </div>
-      </nav>
+    <div className="lg:hidden fixed bottom-0 inset-x-0 z-50">
+      {/* Premium Glassmorphism Container */}
+      <div className="mx-4 mb-6 rounded-[2.5rem] bg-background/80 backdrop-blur-2xl border border-foreground/10 shadow-2xl overflow-hidden shadow-black/5">
+        <nav className="relative h-[72px] px-2 flex items-center">
+          {/* Sliding Indicator Background */}
+          {activeIndex !== -1 && (
+            <motion.div
+              layoutId="nav-indicator"
+              className="absolute h-12 rounded-2xl bg-accent/10"
+              initial={false}
+              transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+              style={{
+                width: `calc((100% - 16px) / ${navItems.length})`,
+                left: `calc(8px + (${activeIndex} * (100% - 16px) / ${navItems.length}))`,
+              }}
+            />
+          )}
+
+          <div className="grid w-full grid-cols-7 relative">
+            {navItems.map((item) => (
+              <NavItem key={item.href} href={item.href} label={item.label} icon={item.icon} />
+            ))}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
+
 
